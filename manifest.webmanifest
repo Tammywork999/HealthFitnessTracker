@@ -1,0 +1,19 @@
+{
+  "name": "My Health & Fitness Planner",
+  "short_name": "Health Planner",
+  "description": "A private, local-first health and fitness planner.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f2ec",
+  "theme_color": "#182c35",
+  "icons": [
+    {
+      "src": "./assets/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
