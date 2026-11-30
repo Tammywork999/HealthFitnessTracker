@@ -9,7 +9,7 @@ Stage C implementation: local-first Today, Progress and Fasting features, built 
 - Measurements: named types and centimetre values, with retrospective correction.
 - Configurable daily habits: check-in records are kept by date; removing a habit only deactivates it, preserving past check-ins.
 - Optional daily note saved locally by calendar date.
-- Fasting sessions: one active session, stored timestamps, elapsed display that recalculates after reopening, start/stop, historical time correction, duration/goal snapshot and outcome.
+- Fasting sessions: one active session, stored timestamps, elapsed display that recalculates after reopening, start/stop, historical time correction and deletion, duration/goal snapshot and outcome.
 - Local device storage only; no accounts or external services.
 
 Stage D (Nutrition), Stage E (Exercise), Stage F (planning), and Stage G (backup/restore) are not implemented. Do not rely on browser storage as a backup or enter important personal health data before backup and restore are available and tested.
@@ -33,9 +33,8 @@ Open `http://localhost:8000`. Stop with Control + C. PWA install and service wor
 5. Add and edit multiple measurements.
 6. Add a habit, check and uncheck it, refresh, remove/deactivate it, and confirm older check-ins are retained.
 7. Write a daily note, refresh, edit/delete it (empty note removes today's note).
-8. Start a fast and verify elapsed time; refresh or close/reopen and verify it is calculated from the saved start timestamp.
-9. Stop the fast, correct its timestamps from the history and confirm duration and goal result update. Change the fasting goal in Settings; the completed session's saved goal remains unchanged.
-10. Confirm only one active fast is allowed.
-11. Check browser console for errors; verify app shell works offline after it has loaded once.
+8. Start a fast; confirm elapsed time continues correctly after refresh. Delete an accidentally started fast from its history row and confirm it is removed. Start another, stop it, correct timestamps and confirm duration/goal result update.
+9. Change the fasting goal in Settings; confirm completed sessions retain the saved goal snapshot. Verify the app prevents two active fasts.
+10. Check browser console for errors; verify app shell works offline after it has loaded once.
 
 These instructions describe the acceptance checks; actual Safari/iPhone/iPad checks must be performed by the user.
