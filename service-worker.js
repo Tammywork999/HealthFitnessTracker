@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mhfp-shell-v16';
-const APP_FILES = ['./','./index.html','./manifest.webmanifest','./css/styles.css','./css/stage-c.css','./css/stage-d.css','./css/stage-e.css','./css/stage-f.css','./js/app.js','./js/database.js','./js/data-events.js','./js/stage-c.js','./js/stage-d.js','./js/stage-e.js','./js/stage-f.js','./js/stage-f-today.js','./js/stage-g.js','./assets/app-icon.svg'];
+const CACHE_NAME = 'mhfp-shell-v17';
+const APP_FILES = ['./','./index.html','./manifest.webmanifest','./css/styles.css','./css/stage-c.css','./css/stage-d.css','./css/stage-e.css','./css/stage-f.css','./js/app.js','./js/database.js','./js/data-events.js','./js/date-utils.js','./js/stage-c.js','./js/stage-d.js','./js/stage-e.js','./js/stage-f.js','./js/stage-f-today.js','./js/stage-g.js','./assets/app-icon.svg'];
 const NETWORK_FIRST = new Set(['document','script','style']);
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))); self.skipWaiting(); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('mhfp-shell-') && key !== CACHE_NAME).map(key => caches.delete(key))))); self.clients.claim(); });
@@ -10,18 +10,12 @@ self.addEventListener('fetch', event => {
   const networkFirst = NETWORK_FIRST.has(event.request.destination) || url.pathname.endsWith('.html');
   event.respondWith((async () => {
     if (networkFirst) {
-      try {
-        const response = await fetch(event.request);
-        if (response.ok) { const cache = await caches.open(CACHE_NAME); cache.put(event.request, response.clone()); }
-        return response;
-      } catch { return (await caches.match(event.request)) || (await caches.match('./index.html')); }
+      try { const response = await fetch(event.request); if (response.ok) { const cache = await caches.open(CACHE_NAME); await cache.put(event.request, response.clone()); } return response; }
+      catch { return (await caches.match(event.request)) || (await caches.match('./index.html')); }
     }
     const cached = await caches.match(event.request);
     if (cached) return cached;
-    try {
-      const response = await fetch(event.request);
-      if (response.ok) { const cache = await caches.open(CACHE_NAME); cache.put(event.request, response.clone()); }
-      return response;
-    } catch { return caches.match('./index.html'); }
+    try { const response = await fetch(event.request); if (response.ok) { const cache = await caches.open(CACHE_NAME); await cache.put(event.request, response.clone()); } return response; }
+    catch { return caches.match('./index.html'); }
   })());
 });
