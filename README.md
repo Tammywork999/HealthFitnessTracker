@@ -1,25 +1,19 @@
 # My Health & Fitness Planner
 
-Local-first health and fitness PWA. Stages A–C provide the app shell, IndexedDB foundation, Today, Progress and fasting. Stage D adds a local recipe library and meal nutrition tracking. Stage E adds manual activity and exercise logging.
+Local-first health and fitness PWA. Stages A–C provide the app shell, IndexedDB foundation, Today, Progress and fasting. Stage D adds the recipe library and meal nutrition tracking. Stage E adds manual activity logging. Stage F adds weekly meal planning, shopping and freezer inventory.
 
-## Stage D features
+## Stage F features
 
-- Create, edit and delete recipes, including category, ingredients, method, servings and protein/fibre per serving.
-- Log a recipe or a custom meal to Breakfast, Lunch, Dinner or Snack. Recipe nutrition is calculated by servings; custom meals accept direct protein/fibre totals.
-- Edit and delete meal records. Each record stores its nutrition totals as a snapshot, so later recipe edits/deletion do not silently rewrite logged history.
-- Today shows protein and fibre totals against the editable Settings goals, progress bars, and today's meal list. Nutrition tab includes recipe library and today's meals.
-
-## Stage E features
-
-- Log manual activities such as walking, running, cycling, swimming, strength, yoga/mobility, sport or other movement.
-- Store local date, duration, optional distance, optional effort level and notes; entries can be edited or deleted with confirmation.
-- Today shows today's activity minutes and sessions; Exercise provides history; Progress shows weekly minutes for the last four Sunday–Saturday weeks.
-- Activities are personal records only, do not estimate calories, and do not provide medical or exercise prescriptions.
-- Uses the existing `activity_records` IndexedDB store, so no database version upgrade or destructive migration is required.
+- Plan breakfast, lunch, dinner and snacks for each day of a selected Sunday–Saturday week using saved recipes.
+- Save/edit weekly plans locally, switch weeks, and log a planned recipe as a meal record with its nutrition snapshot.
+- Generate missing shopping-list entries from ingredients in the planned recipes, without removing existing or checked items.
+- Add shopping items by category, check them off, and remove items; lists are kept per selected week.
+- Track freezer items with optional quantities and use-by dates; remove entries as stock is used.
+- Uses the existing `weekly_plans`, `daily_plans`, `shopping_items` and `freezer_items` IndexedDB stores. No schema upgrade or destructive migration.
 
 ## Privacy and setup
 
-All personal records are kept in the browser's local IndexedDB. No account, analytics or remote service. Stage F (planning) and Stage G (backup/restore) are not implemented. Browser storage is not a backup; avoid relying on it for important personal health data until backup and restore exist and have been tested.
+All personal records are kept in the browser's local IndexedDB. No account, analytics or remote service. Stage G (backup/restore) is not implemented. Browser storage is not a backup; avoid relying on it for important personal health data until backup and restore exist and have been tested.
 
 From the repository folder:
 
@@ -29,13 +23,13 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000`. Stop with Control + C. PWA installation and service workers require HTTPS or localhost. On iOS, test through HTTPS hosting.
 
-## Stage E test checklist
+## Stage F test checklist
 
-1. Open Exercise and log a walk, run, strength session or other activity for today with duration; optionally include distance, effort and notes.
-2. Confirm Today displays today's minutes and session list; log a second activity and verify the total adds up.
-3. Edit an activity, save changes and verify Today, Exercise and Progress update.
-4. Delete a test activity; confirm after the prompt and verify its removal and recalculated totals.
-5. Log activities on dates in different weeks; Progress should show weekly minutes and counts for the last four Sunday–Saturday weeks.
-6. Refresh and verify records persist. Confirm Stage C fasting/weight and Stage D recipes/meals continue to work; check console for errors.
+1. Create a recipe in Nutrition with ingredients. Open Plan, choose a week and assign recipes to several meal slots; save, switch weeks and return to verify persistence.
+2. Use “Log meal” beside a planned slot. Confirm the meal appears in Nutrition/Today and contributes the recipe's per-serving protein and fibre.
+3. Generate shopping items from the plan; verify ingredients are added once and existing checked shopping items are preserved.
+4. Add a categorized shopping item, check it off, remove it, refresh and verify state persists. Switch weeks and confirm lists are scoped per week.
+5. Add freezer inventory with optional quantity and use-by date; refresh and verify it remains. Remove an item and confirm removal.
+6. Confirm Stages C–E still work, and check browser console for errors. Actual Safari/iPhone/iPad checks must be performed by the user.
 
-Actual Safari/iPhone/iPad checks must be performed by the user. Changes on this app origin/device do not synchronize to other devices.
+Changes on this app origin/device do not synchronize to other devices. Browser storage is not a permanent backup.
