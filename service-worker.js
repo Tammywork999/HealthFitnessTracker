@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mhfp-shell-v24';
+const CACHE_NAME = 'mhfp-shell-v25';
 const APP_FILES = ['./','./index.html','./manifest.webmanifest','./css/styles.css','./css/accessibility.css','./css/stage-c.css','./css/stage-d.css','./css/stage-e.css','./css/stage-f.css','./css/plan-week-actions.css','./css/phase5-filters.css','./css/plan-screen-ux.css','./js/app.js','./js/accessibility.js','./js/database.js','./js/data-events.js','./js/date-utils.js','./js/schema-migrations.js','./js/plan-week-actions.js','./js/plan-template-download.js','./js/phase5-filters.js','./js/plan-screen-ux.js','./js/stage-c.js','./js/stage-d.js','./js/stage-e.js','./js/stage-f.js','./js/stage-f-today.js','./js/stage-g.js','./tests/accessibility-smoke.js','./assets/app-icon.svg'];
 const NETWORK_FIRST = new Set(['document','script','style']);
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))); self.skipWaiting(); });
