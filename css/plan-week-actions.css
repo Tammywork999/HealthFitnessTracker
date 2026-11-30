@@ -1,0 +1,17 @@
+/* Phase 4: copy/clear weekly meal plan controls. */
+.plan-week-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; margin: 0 0 16px; }
+.week-copy-control { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.week-copy-control legend { padding-inline: 5px; font-size: 13px; font-weight: 700; }
+.week-copy-control label { flex-basis: 100%; font-size: 12px; color: var(--muted); font-weight: 600; }
+.week-copy-control input { min-width: 0; }
+.plan-week-actions .helper-text { grid-column: 1 / -1; margin: 0; }
+.button.danger { background: #8e3b35; color: white; border: 1px solid #8e3b35; }
+.button.danger:hover { background: #762f2a; }
+#planWeekConfirmDialog { max-width: min(520px, calc(100vw - 24px)); }
+#planWeekConfirmMessage { line-height: 1.6; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .plan-week-actions { grid-template-columns: minmax(0, 1fr); }
+  .plan-week-actions > .button { width: 100%; }
+  .week-copy-control > * { min-width: 0; max-width: 100%; }
+  .week-copy-control input, .week-copy-control button { flex: 1 1 100%; }
+}
