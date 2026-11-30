@@ -4,32 +4,34 @@ Private, local-first health and fitness planner. Stages A–G provide local trac
 
 ## Meal-plan JSON template
 
-Use **Plan → Download template** to get `weekly-meal-plan-template.json`. It is valid JSON and ready to give to ChatGPT: `weekStart` is set to the current Sunday and `meals` starts empty, so importing it without edits will not create sample meals. Ask ChatGPT to preserve the top-level structure and return valid JSON only.
+Use **Plan → Download template** to download `weekly-meal-plan-template.json`. It uses the week selected in the app and includes all seven dates, each with **Breakfast, Lunch, Dinner and Snack** (28 meal slots total). Every slot includes `proteinGrams` and `fibreGrams` as optional fields, initially `null` because the app should not assume nutrition values.
 
-Each meal object uses these fields:
+Before importing, fill in a non-empty `mealName` for each meal you want to keep and delete rows you do not need. Keep dates within the template's Sunday–Saturday week. The top-level `weekStart` must remain that week's Sunday.
 
-- `date`: real `YYYY-MM-DD` date from Sunday through Saturday of `weekStart`.
+Each meal object uses:
+
+- `date`: `YYYY-MM-DD` within the template week.
 - `mealType`: exactly `breakfast`, `lunch`, `dinner`, or `snack`.
-- `mealName`: required non-empty text.
-- `recipeName`: optional; exact match to a saved recipe if you want to link one.
-- `ingredients`: optional string array (recommended) or comma-separated string.
-- `proteinGrams`, `fibreGrams`: optional non-negative JSON numbers.
+- `mealName`: required non-empty text for rows you import.
+- `recipeName`: optional; exact match to a saved recipe to link it.
+- `ingredients`: optional list of strings (or a comma-separated string if preferred).
+- `proteinGrams`, `fibreGrams`: optional non-negative JSON numbers; keep `null` when unknown.
 
-Example meal object (replace dates with dates in the template's actual week):
+Example completed meal:
 
 ```json
 {
   "date": "2026-11-29",
   "mealType": "breakfast",
-  "mealName": "Example meal",
+  "mealName": "Oatmeal with berries",
   "recipeName": "Optional exact saved recipe name",
-  "ingredients": ["Ingredient 1", "Ingredient 2"],
-  "proteinGrams": 25,
-  "fibreGrams": 6
+  "ingredients": ["Oats", "Berries"],
+  "proteinGrams": 12,
+  "fibreGrams": 8
 }
 ```
 
-Import via the Plan page. Check that the selected week matches `weekStart` before importing. A static illustrative date above is only an example; use real dates in the downloaded template's week.
+Import via the Plan page, with the same week selected. The example date is illustrative; use dates from the downloaded template's actual week. Ask ChatGPT to preserve the JSON structure, use the four exact lowercase meal types, fill selected rows and remove unused rows.
 
 ## Phase 4: weekly plan actions
 
@@ -47,7 +49,7 @@ Open `http://localhost:8000`. PWA installation and service workers require HTTPS
 
 ## Template verification checklist
 
-1. Download the template and parse it as JSON; it should contain a real Sunday `weekStart` and an empty `meals` array.
-2. Ask ChatGPT to add meal objects following the field guide, with dates within that specific Sunday–Saturday week.
-3. Import the completed file and confirm the meals appear in the intended week.
-4. Check a recipe link uses an exact saved recipe name and optional nutrition values are numbers.
+1. Select the target week and download the template.
+2. Confirm there are 28 rows, covering all seven dates and all four meal types, with `proteinGrams` and `fibreGrams` set to `null`.
+3. Fill meal names, remove unused rows, and replace null nutrition fields with non-negative numbers when known.
+4. Import the completed template into the same selected week and confirm entries appear under the intended categories.
