@@ -1,18 +1,16 @@
 # My Health & Fitness Planner
 
-Stage C implementation: local-first Today, Progress and Fasting features, built on the Stage A shell and Stage B IndexedDB foundation.
+Local-first health and fitness PWA. Stages A–C provide the app shell, IndexedDB foundation, Today, Progress and fasting. Stage D adds a local recipe library and meal nutrition tracking.
 
-## Stage C features
+## Stage D features
 
-- Weight readings: one reading per local calendar date, kg, editable and retrospective.
-- Four separate Sunday–Saturday weekly averages, with reading count, coverage, and a provisional label for the current week. Missing dates are excluded.
-- Measurements: named types and centimetre values, with retrospective correction.
-- Configurable daily habits: check-in records are kept by date; removing a habit only deactivates it, preserving past check-ins.
-- Optional daily note saved locally by calendar date.
-- Fasting sessions: one active session, stored timestamps, elapsed display that recalculates after reopening, start/stop, historical time correction and deletion, duration/goal snapshot and outcome.
-- Local device storage only; no accounts or external services.
+- Create, edit and delete recipes, including category, ingredients, method, servings and protein/fibre per serving.
+- Log a recipe or a custom meal to Breakfast, Lunch, Dinner or Snack. Recipe nutrition is calculated by servings; custom meals accept direct protein/fibre totals.
+- Edit and delete meal records. Each record stores its nutrition totals as a snapshot, so later recipe edits/deletion do not silently rewrite logged history.
+- Today shows protein and fibre totals against the editable Settings goals, progress bars, and today's meal list. Nutrition tab includes recipe library and today's meals.
+- All personal records are kept in the browser's local IndexedDB. No account, analytics or remote service.
 
-Stage D (Nutrition), Stage E (Exercise), Stage F (planning), and Stage G (backup/restore) are not implemented. Do not rely on browser storage as a backup or enter important personal health data before backup and restore are available and tested.
+Stage E (Exercise), Stage F (planning), and Stage G (backup/restore) are not implemented. Browser storage is not a backup; avoid relying on it for important personal health data until backup and restore exist and have been tested.
 
 ## Run locally
 
@@ -22,19 +20,17 @@ From the repository folder:
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`. Stop with Control + C. PWA install and service workers require HTTPS or localhost. On iOS, test via HTTPS hosting.
+Open `http://localhost:8000`. Stop with Control + C. PWA installation and service workers require HTTPS or localhost. On iOS, test through HTTPS hosting.
 
-## Stage C test checklist
+## Stage D test checklist
 
-1. Open Settings; confirm DB version 4 and database status Ready.
-2. Add a weight for today; verify Today shows it and Progress lists it.
-3. Edit it and add a backdated entry. Try adding a second entry for the same date; the app should ask you to edit the existing entry.
-4. Check weekly averages: one reading is not treated as zero for other days; count and coverage display; the current week is provisional. The view shows four weeks separately.
-5. Add and edit multiple measurements.
-6. Add a habit, check and uncheck it, refresh, remove/deactivate it, and confirm older check-ins are retained.
-7. Write a daily note, refresh, edit/delete it (empty note removes today's note).
-8. Start a fast; confirm elapsed time continues correctly after refresh. Delete an accidentally started fast from its history row and confirm it is removed. Start another, stop it, correct timestamps and confirm duration/goal result update.
-9. Change the fasting goal in Settings; confirm completed sessions retain the saved goal snapshot. Verify the app prevents two active fasts.
-10. Check browser console for errors; verify app shell works offline after it has loaded once.
+1. Open Settings and confirm the database is Ready; Stage D uses the existing `recipes` and `meal_records` stores and does not require destructive migration.
+2. In Nutrition, create a recipe with ingredients, method, servings, protein and fibre per serving; refresh and confirm it persists.
+3. Edit its nutrition and details; verify recipe displays the updated information. Delete a test recipe and confirm existing meal records (if any) remain.
+4. Log that recipe as breakfast with 1 serving; confirm Today totals match per-serving amounts. Change serving count to 2 and verify values double.
+5. Log a custom snack and enter direct protein/fibre amounts; confirm daily totals add both records.
+6. Edit and delete meal entries; confirm totals recalculate and lists update.
+7. Set protein/fibre goals under Settings; confirm progress labels and bars update without exceeding 100%.
+8. Refresh and verify recipes and today's meals persist. Check the browser console and confirm prior Stage C fasting, weight, habits, notes and measurements still work.
 
-These instructions describe the acceptance checks; actual Safari/iPhone/iPad checks must be performed by the user.
+Actual Safari/iPhone/iPad checks must be performed by the user. Changes on this app origin/device do not synchronize to other devices.
