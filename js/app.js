@@ -7,6 +7,7 @@ import { initialiseStageFToday, refreshTodayPlan } from './stage-f-today.js';
 import { initialiseStageG } from './stage-g.js';
 import { subscribeDataChanges } from './data-events.js';
 import { localDate, weekStartSunday } from './date-utils.js';
+import { installAccessibility } from './accessibility.js';
 
 const pages = [...document.querySelectorAll('.page')];
 const navItems = [...document.querySelectorAll('.nav-item')];
@@ -33,7 +34,6 @@ function refreshPage(name) {
 function subscribeRefreshes() {
   subscribeDataChanges(({ screens }) => {
     const targets = new Set(screens);
-    // Planned meal totals are rendered on Today even when a plan change originated in Plan.
     if (targets.has('stage-d') && currentPage === 'today') targets.add('today-plan');
     const work = [...targets].filter(screen => {
       if (screen === 'stage-c') return ['today','progress'].includes(currentPage);
@@ -67,6 +67,8 @@ function renderGoals(settings) {
   document.querySelector('#movementGoalDisplay').innerHTML = `${settings.dailyMovementGoalMinutes} <span>min</span>`;
 }
 async function initialise() {
+  installAccessibility();
+  if (!document.querySelector('#accessibilityStyles')) { const link = document.createElement('link'); link.id = 'accessibilityStyles'; link.rel = 'stylesheet'; link.href = './css/accessibility.css'; document.head.append(link); }
   document.querySelector('#todayDate').textContent = new Intl.DateTimeFormat('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).toUpperCase();
   try {
     const db = await openDatabase();
@@ -83,31 +85,20 @@ async function initialise() {
     return;
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    try {
-      const registration = await navigator.serviceWorker.register('./service-worker.js');
-      document.querySelector('#offlineStatus').textContent = 'Available after first load';
-      registration.update().catch(() => {});
-    } catch (error) { console.error('Service worker registration failed:', error); document.querySelector('#offlineStatus').textContent = 'Not registered'; }
+    try { const registration = await navigator.serviceWorker.register('./service-worker.js'); document.querySelector('#offlineStatus').textContent = 'Available after first load'; registration.update().catch(() => {}); }
+    catch (error) { console.error('Service worker registration failed:', error); document.querySelector('#offlineStatus').textContent = 'Not registered'; }
   } else document.querySelector('#offlineStatus').textContent = 'Requires HTTPS or localhost';
   try { document.querySelector('#persistStatus').textContent = await requestPersistentStorage() ? 'Granted' : 'Not granted'; }
   catch (error) { console.warn('Persistent storage is unavailable:', error); document.querySelector('#persistStatus').textContent = 'Unavailable'; }
-  try {
-    const estimate = await getStorageEstimate();
-    document.querySelector('#storageStatus').textContent = estimate && Number.isFinite(estimate.usage) && Number.isFinite(estimate.quota) ? `${formatBytes(estimate.usage)} of ${formatBytes(estimate.quota)}` : 'Unavailable';
-  } catch (error) { console.warn('Storage estimate unavailable:', error); document.querySelector('#storageStatus').textContent = 'Unavailable'; }
+  try { const estimate = await getStorageEstimate(); document.querySelector('#storageStatus').textContent = estimate && Number.isFinite(estimate.usage) && Number.isFinite(estimate.quota) ? `${formatBytes(estimate.usage)} of ${formatBytes(estimate.quota)}` : 'Unavailable'; }
+  catch (error) { console.warn('Storage estimate unavailable:', error); document.querySelector('#storageStatus').textContent = 'Unavailable'; }
   await initialiseStageC(); await initialiseStageD(); await initialiseStageE(); await initialiseStageF(); await initialiseStageFToday(); await initialiseStageG();
-  subscribeRefreshes();
-  refreshPage(currentPage);
-  scheduleDateRollover();
+  subscribeRefreshes(); refreshPage(currentPage); scheduleDateRollover();
 }
 function scheduleDateRollover() {
   const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
-  setTimeout(async () => {
-    document.querySelector('#todayDate').textContent = new Intl.DateTimeFormat('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).toUpperCase();
-    await refreshPage(currentPage); scheduleDateRollover();
-  }, Math.max(1000, next.getTime() - now.getTime()));
+  setTimeout(async () => { document.querySelector('#todayDate').textContent = new Intl.DateTimeFormat('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).toUpperCase(); await refreshPage(currentPage); scheduleDateRollover(); }, Math.max(1000, next.getTime() - now.getTime()));
 }
 function formatBytes(bytes) { return bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(1)} MB`; }
-// Keep these canonical helpers available to app diagnostics and avoid UTC date parsing for local-day values.
 export { localDate, weekStartSunday };
 initialise();

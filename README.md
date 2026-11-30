@@ -2,17 +2,21 @@
 
 Private, local-first health and fitness planner. Stages A–G provide local tracking, nutrition, exercise, planning and backup/restore.
 
-## Phase 1 stability improvements
+## Phase 2: accessibility and small-screen improvements
 
-- Shared, timezone-safe local date and Sunday week-start helpers are available from `js/date-utils.js`.
-- Successful database writes notify the app refresh coordinator so open Today, Plan, Nutrition, Progress and Exercise views stay in sync without navigation/reload loops.
-- The coordinator refreshes only the views affected by a change and the current page; it also refreshes date-sensitive views just after local midnight.
-- Database write validation is centralized in `validateRecord`; invalid dates and out-of-range values are rejected before writes.
-- The service worker uses a versioned cache, precaches the complete Stage G shell, removes old app caches, and uses network-first for HTML, scripts and styles so updates are not pinned to stale assets.
+- Visible focus indicators and reduced-motion support are included in `css/accessibility.css`.
+- Dialogs get an accessible name from their heading when none is already provided; focus is restored to the invoking control after close. Native dialog keyboard behaviour is retained.
+- A polite live region announces runtime/unhandled-operation errors.
+- Layout adjustments target widths down to 320px, including summary cards, dialogs, action controls and navigation.
+- `tests/accessibility-smoke.js` provides lightweight checks for duplicate IDs, accessible names/labels, dialogs and landmarks. It is not a replacement for assistive-technology testing or a full WCAG audit.
 
-## Backup and restore
+## Manual Phase 2 checks
 
-Settings provides local JSON backup export and guarded full restore. Restore validates the file before writing, asks for confirmation, and commits all stores in one IndexedDB transaction. Backups are not encrypted; keep them secure.
+1. Run the app at 320px, 360px, 390px and desktop widths; check no horizontal scrolling and all controls remain reachable.
+2. Use Tab/Shift+Tab to reach every control; verify focus is visible. Open and close each dialog using keyboard and verify focus returns to its trigger.
+3. Enable reduced motion in the operating system and verify the app avoids motion-heavy transitions.
+4. In DevTools, run `const {runAccessibilitySmokeTests}=await import('./tests/accessibility-smoke.js'); runAccessibilitySmokeTests();` and address any reported issues.
+5. Test at least one full flow using VoiceOver or NVDA, including error/status announcements. Automated smoke checks cannot evaluate contrast or screen-reader usability.
 
 ## Run locally
 
@@ -20,14 +24,4 @@ Settings provides local JSON backup export and guarded full restore. Restore val
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`. PWA installation and service workers require HTTPS or localhost.
-
-## Phase 1 manual test checklist
-
-1. Add/edit a meal on Today; confirm Plan and Nutrition totals refresh without navigating away.
-2. Add a meal in Plan; confirm Today and nutrition totals refresh when their views are open.
-3. Add a weight, activity, habit check and measurement; verify corresponding summaries refresh.
-4. Save an invalid date or out-of-range value through the database-backed forms; confirm it is rejected and an actionable form error appears.
-5. Leave the app open across local midnight and confirm Today is refreshed for the new date.
-6. Reload online and offline; confirm current assets load and an updated service worker replaces the previous cache.
-7. Verify backup export/restore still works and test Stages A–G for regressions.
+Open `http://localhost:8000`. PWA installation and service workers require HTTPS or localhost. Backups are local JSON and are not encrypted; keep them secure.
