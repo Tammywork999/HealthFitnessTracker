@@ -1,13 +1,10 @@
-/* Strong day hierarchy and reliable collapsible day sections on the Plan page. */
-.plan-day-controls { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; margin: 0 0 12px; }
-.plan-day-controls button { min-height: 42px; font-weight: 700; }
-.plan-day-card { margin-block: 14px; padding: 16px; border: 1px solid var(--line); border-inline-start: 6px solid var(--teal); border-radius: 14px; background: var(--paper); box-shadow: 0 3px 12px rgba(29,55,61,.07); }
-.plan-day-heading-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; margin: 0 0 14px; border-radius: 11px; background: #182c35; color: #fff; }
-.plan-day-heading-row h1,.plan-day-heading-row h2,.plan-day-heading-row h3,.plan-day-heading-row h4 { margin: 0; color: #fff; font-size: clamp(1.35rem, 4vw, 1.8rem); line-height: 1.2; font-weight: 800; letter-spacing: .015em; }
-.plan-day-toggle { min-height: 40px; padding: 7px 12px; border: 2px solid rgba(255,255,255,.82); border-radius: 9px; background: #fff; color: #182c35; font: inherit; font-size: .9rem; font-weight: 750; cursor: pointer; }
-.plan-day-toggle:hover { background: #e9f1ed; }
-.plan-day-toggle:focus-visible,.plan-day-controls button:focus-visible { outline: 3px solid #d5a900; outline-offset: 3px; }
-.plan-day-collapsed > .plan-day-content { display: none !important; }
-.plan-day-content { display: grid; gap: 10px; }
+/* Restored known-good Plan styling from before the blank-screen regression. */
+.plan-day-card { margin-block: 14px; padding: 16px; border: 1px solid var(--line); border-inline-start: 5px solid var(--teal); border-radius: 14px; background: var(--paper); box-shadow: 0 3px 12px rgba(29,55,61,.06); }
+.plan-day-heading-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; margin: -2px -2px 12px; border-radius: 10px; background: var(--teal-dark); color: white; }
+.plan-day-heading-row h2,.plan-day-heading-row h3,.plan-day-heading-row h4 { margin: 0; color: white; font-size: clamp(1.1rem, 3vw, 1.35rem); font-weight: 750; letter-spacing: .01em; }
+.plan-day-toggle { min-height: 36px; padding: 6px 11px; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; background: transparent; color: white; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
+.plan-day-toggle:hover { background: rgba(255,255,255,.12); }
+.plan-day-toggle:focus-visible { outline: 3px solid #f4cf67; outline-offset: 2px; }
+.plan-day-collapsed > :not(.plan-day-heading-row) { display: none !important; }
 .unsaved-plan-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-@media (max-width: 560px) { .plan-day-card { padding: 10px; } .plan-day-heading-row { align-items: flex-start; padding: 12px; } .plan-day-controls { justify-content: stretch; } .plan-day-controls button { flex: 1; } .unsaved-plan-actions { display: grid; grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .plan-day-card { padding: 11px; } .plan-day-heading-row { align-items: flex-start; } .unsaved-plan-actions { display: grid; grid-template-columns: 1fr; } }
