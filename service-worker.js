@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mhfp-shell-v18';
-const APP_FILES = ['./','./index.html','./manifest.webmanifest','./css/styles.css','./css/accessibility.css','./css/stage-c.css','./css/stage-d.css','./css/stage-e.css','./css/stage-f.css','./js/app.js','./js/accessibility.js','./js/database.js','./js/data-events.js','./js/date-utils.js','./js/stage-c.js','./js/stage-d.js','./js/stage-e.js','./js/stage-f.js','./js/stage-f-today.js','./js/stage-g.js','./tests/accessibility-smoke.js','./assets/app-icon.svg'];
+const CACHE_NAME = 'mhfp-shell-v19';
+const APP_FILES = ['./','./index.html','./manifest.webmanifest','./css/styles.css','./css/accessibility.css','./css/stage-c.css','./css/stage-d.css','./css/stage-e.css','./css/stage-f.css','./js/app.js','./js/accessibility.js','./js/database.js','./js/data-events.js','./js/date-utils.js','./js/schema-migrations.js','./js/stage-c.js','./js/stage-d.js','./js/stage-e.js','./js/stage-f.js','./js/stage-f-today.js','./js/stage-g.js','./tests/accessibility-smoke.js','./assets/app-icon.svg'];
 const NETWORK_FIRST = new Set(['document','script','style']);
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))); self.skipWaiting(); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('mhfp-shell-') && key !== CACHE_NAME).map(key => caches.delete(key))))); self.clients.claim(); });

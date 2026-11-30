@@ -2,21 +2,24 @@
 
 Private, local-first health and fitness planner. Stages A–G provide local tracking, nutrition, exercise, planning and backup/restore.
 
-## Phase 2: accessibility and small-screen improvements
+## Phase 3: data tools and safety
 
-- Visible focus indicators and reduced-motion support are included in `css/accessibility.css`.
-- Dialogs get an accessible name from their heading when none is already provided; focus is restored to the invoking control after close. Native dialog keyboard behaviour is retained.
-- A polite live region announces runtime/unhandled-operation errors.
-- Layout adjustments target widths down to 320px, including summary cards, dialogs, action controls and navigation.
-- `tests/accessibility-smoke.js` provides lightweight checks for duplicate IDs, accessible names/labels, dialogs and landmarks. It is not a replacement for assistive-technology testing or a full WCAG audit.
+- Backups can include selected categories; the default is all categories. Export files are JSON, local to the device and unencrypted.
+- Import previews the filename, export date, category list and record counts before restore.
+- Restore can replace selected categories or merge. Merge updates matching IDs, keeps unrelated existing records and skips a different-ID weight on an already-used date or an additional active fasting session.
+- A configurable 30-day reminder uses local browser storage to track whether an export was recorded. It cannot verify the downloaded file remains available and does not send notifications.
+- Settings displays an approximate browser storage estimate and warns near capacity when the browser supports the Storage API.
+- `js/schema-migrations.js` provides a version-step registry for future IndexedDB upgrades. Migration callbacks run synchronously inside `onupgradeneeded`; no schema version is changed by this groundwork commit.
 
-## Manual Phase 2 checks
+## Phase 3 manual checks
 
-1. Run the app at 320px, 360px, 390px and desktop widths; check no horizontal scrolling and all controls remain reachable.
-2. Use Tab/Shift+Tab to reach every control; verify focus is visible. Open and close each dialog using keyboard and verify focus returns to its trigger.
-3. Enable reduced motion in the operating system and verify the app avoids motion-heavy transitions.
-4. In DevTools, run `const {runAccessibilitySmokeTests}=await import('./tests/accessibility-smoke.js'); runAccessibilitySmokeTests();` and address any reported issues.
-5. Test at least one full flow using VoiceOver or NVDA, including error/status announcements. Automated smoke checks cannot evaluate contrast or screen-reader usability.
+1. Select one category and export; verify the JSON contains only the selected store(s). Select all and verify all current stores are included.
+2. Choose a valid backup; check preview counts and dates. Cancel and verify no data changed.
+3. Try Replace on a disposable category and verify only selected categories are replaced.
+4. Try Merge with matching IDs, unrelated IDs, duplicate weight dates and active fasting sessions; verify same-ID records update while date/active-fast conflicts are skipped.
+5. Toggle the 30-day reminder; verify status text, then clear the recorded date in localStorage to test the overdue/no-backup message.
+6. Review the storage estimate/warning and confirm unavailable estimates are explained without blocking the app.
+7. Verify Stage G export/import and Stages A–F at desktop/mobile sizes. Actual browser and device tests must be run by the user.
 
 ## Run locally
 
@@ -24,4 +27,4 @@ Private, local-first health and fitness planner. Stages A–G provide local trac
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`. PWA installation and service workers require HTTPS or localhost. Backups are local JSON and are not encrypted; keep them secure.
+Open `http://localhost:8000`. PWA installation and service workers require HTTPS or localhost. Keep downloaded backups secure; they may contain sensitive health information.
