@@ -11,27 +11,37 @@ function installDialog() {
   dialog.innerHTML = `<form method="dialog"><div class="modal-heading"><h2 id="unsavedPlanTitle">Unsaved meal plan</h2></div><p>You have meal-plan changes that have not been saved.</p><div class="unsaved-plan-actions"><button class="button secondary" value="stay">Stay here</button><button class="button secondary" value="discard" id="discardPlanAndLeave">Discard and leave</button><button class="button primary" value="save" id="savePlanAndLeave">Save and leave</button></div></form>`;
   document.body.append(dialog);
 }
+function dayCards(editor) {
+  return [...editor.children].filter(card => card.classList.contains('plan-day-card'));
+}
 function setDayCollapsed(card, collapsed) {
   card.classList.toggle('plan-day-collapsed', collapsed);
-  const button = card.querySelector(':scope > .plan-day-heading-row .plan-day-toggle');
+  const button = card.querySelector('.plan-day-toggle');
   if (!button) return;
   button.setAttribute('aria-expanded', String(!collapsed));
   button.textContent = collapsed ? 'Show day' : 'Collapse day';
-  const label = card.querySelector(':scope > .plan-day-heading-row [data-plan-day-title]')?.textContent.trim() || 'day';
-  button.setAttribute('aria-label', `${collapsed ? 'Show' : 'Collapse'} ${label} meal slots`);
+  const title = card.querySelector('.plan-day-title')?.textContent.trim() || 'day';
+  button.setAttribute('aria-label', `${collapsed ? 'Show' : 'Collapse'} ${title} meal slots`);
 }
 function installDayControls(editor) {
   let controls = $('#planDayControls');
   if (!controls) {
     controls = document.createElement('div');
-    controls.id = 'planDayControls'; controls.className = 'plan-day-controls';
-    controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', 'Weekly plan day controls');
+    controls.id = 'planDayControls';
+    controls.className = 'plan-day-controls';
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', 'Weekly plan day controls');
     controls.innerHTML = '<button type="button" class="button secondary" data-collapse-all>Collapse all</button><button type="button" class="button secondary" data-show-all>Show all</button>';
     editor.before(controls);
-    controls.querySelector('[data-collapse-all]').addEventListener('click', () => editor.querySelectorAll(':scope > .plan-day-card').forEach(card => setDayCollapsed(card, true)));
-    controls.querySelector('[data-show-all]').addEventListener('click', () => editor.querySelectorAll(':scope > .plan-day-card').forEach(card => setDayCollapsed(card, false)));
+    // One delegated handler survives rerenders and avoids depending on selector support.
+    controls.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-collapse-all')) dayCards(editor).forEach(card => setDayCollapsed(card, true));
+      if (button.hasAttribute('data-show-all')) dayCards(editor).forEach(card => setDayCollapsed(card, false));
+    });
   }
-  controls.hidden = !editor.children.length;
+  controls.hidden = dayCards(editor).length === 0;
 }
 function enhanceDayCard(card, index) {
   if (card.dataset.dayEnhanced) return;
@@ -43,21 +53,21 @@ function enhanceDayCard(card, index) {
   // Add a dedicated header without moving or replacing any existing day content.
   const header = document.createElement('div');
   header.className = 'plan-day-heading-row';
-  header.setAttribute('data-plan-day-header', '');
   const title = document.createElement('span');
-  title.className = 'plan-day-title'; title.dataset.planDayTitle = '';
+  title.className = 'plan-day-title';
   title.textContent = heading.textContent.trim() || `Day ${index + 1}`;
   header.append(title);
   card.insertBefore(header, card.firstChild);
 
   const button = document.createElement('button');
-  button.type = 'button'; button.className = 'plan-day-toggle';
-  button.textContent = 'Collapse day'; button.setAttribute('aria-expanded', 'true');
+  button.type = 'button';
+  button.className = 'plan-day-toggle';
+  button.textContent = 'Collapse day';
+  button.setAttribute('aria-expanded', 'true');
   button.setAttribute('aria-label', `Collapse ${title.textContent} meal slots`);
-  button.addEventListener('click', () => setDayCollapsed(card, !card.classList.contains('plan-day-collapsed')));
   header.append(button);
 
-  // Mark the rest of the day card as its collapsible body; no existing nodes are moved.
+  // Keep the original day nodes intact and only label the direct content wrapper(s).
   [...card.children].filter(child => child !== header).forEach(child => child.classList.add('plan-day-content'));
 }
 function watchDaySections() {
@@ -68,6 +78,12 @@ function watchDaySections() {
     [...editor.children].forEach(enhanceDayCard);
     installDayControls(editor);
   };
+  editor.addEventListener('click', event => {
+    const button = event.target.closest('.plan-day-toggle');
+    if (!button || !editor.contains(button)) return;
+    const card = button.closest('.plan-day-card');
+    if (card) setDayCollapsed(card, !card.classList.contains('plan-day-collapsed'));
+  });
   enhance();
   new MutationObserver(enhance).observe(editor, { childList: true });
 }
