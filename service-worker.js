@@ -1,5 +1,27 @@
-const CACHE_NAME = 'mhfp-shell-v15';
-const APP_FILES = ['./','./index.html','./manifest.webmanifest','./css/styles.css','./css/stage-c.css','./css/stage-d.css','./css/stage-e.css','./css/stage-f.css','./js/app.js','./js/database.js','./js/stage-c.js','./js/stage-d.js','./js/stage-e.js','./js/stage-f.js','./js/stage-f-today.js','./js/stage-g.js','./assets/app-icon.svg'];
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_FILES)));self.skipWaiting();});
-self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))));self.clients.claim();});
-self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;const url=new URL(event.request.url);if(url.origin!==self.location.origin)return;event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{if(response?.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(event.request,copy));}return response;}).catch(()=>caches.match('./index.html'))));});
+const CACHE_NAME = 'mhfp-shell-v16';
+const APP_FILES = ['./','./index.html','./manifest.webmanifest','./css/styles.css','./css/stage-c.css','./css/stage-d.css','./css/stage-e.css','./css/stage-f.css','./js/app.js','./js/database.js','./js/data-events.js','./js/stage-c.js','./js/stage-d.js','./js/stage-e.js','./js/stage-f.js','./js/stage-f-today.js','./js/stage-g.js','./assets/app-icon.svg'];
+const NETWORK_FIRST = new Set(['document','script','style']);
+self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))); self.skipWaiting(); });
+self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('mhfp-shell-') && key !== CACHE_NAME).map(key => caches.delete(key))))); self.clients.claim(); });
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  const networkFirst = NETWORK_FIRST.has(event.request.destination) || url.pathname.endsWith('.html');
+  event.respondWith((async () => {
+    if (networkFirst) {
+      try {
+        const response = await fetch(event.request);
+        if (response.ok) { const cache = await caches.open(CACHE_NAME); cache.put(event.request, response.clone()); }
+        return response;
+      } catch { return (await caches.match(event.request)) || (await caches.match('./index.html')); }
+    }
+    const cached = await caches.match(event.request);
+    if (cached) return cached;
+    try {
+      const response = await fetch(event.request);
+      if (response.ok) { const cache = await caches.open(CACHE_NAME); cache.put(event.request, response.clone()); }
+      return response;
+    } catch { return caches.match('./index.html'); }
+  })());
+});
