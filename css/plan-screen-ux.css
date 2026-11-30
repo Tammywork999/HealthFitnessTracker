@@ -1,7 +1,7 @@
 /* Plan-only day headings and collapse controls. */
 #page-plan .plan-day-controls { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; margin: 0 0 12px; }
 #page-plan .plan-day-controls button { min-height: 42px; font-weight: 700; }
-#page-plan .plan-day-controls[hidden] { display: none !important; }
+#page-plan .plan-day-controls[hidden],#page-plan .plan-day-content[hidden] { display: none !important; }
 #page-plan .plan-day-card { margin-block: 14px; padding: 14px; border: 1px solid var(--line); border-inline-start: 5px solid var(--teal); border-radius: 14px; background: var(--paper); box-shadow: 0 3px 12px rgba(29,55,61,.06); }
 #page-plan .plan-day-heading-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 15px; margin: 0 0 12px; border-radius: 10px; background: var(--teal-dark); color: #fff; }
 #page-plan .plan-day-heading-row h2,#page-plan .plan-day-heading-row h3,#page-plan .plan-day-heading-row h4 { margin: 0; color: #fff; font-size: clamp(1.2rem, 3.5vw, 1.55rem); line-height: 1.25; font-weight: 800; letter-spacing: .01em; }
