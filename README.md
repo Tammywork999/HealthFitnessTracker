@@ -1,64 +1,41 @@
 # My Health & Fitness Planner
 
-Stage B database and settings foundation for an iPhone-first, local-first Progressive Web App.
+Stage C implementation: local-first Today, Progress and Fasting features, built on the Stage A shell and Stage B IndexedDB foundation.
 
-## Current stage
+## Stage C features
 
-Stage B is implemented in the repository. The app preserves the Stage A visual shell and navigation while adding a versioned IndexedDB foundation and persistent settings. The weight dialog and other later-stage controls remain previews and do not yet save health records.
+- Weight readings: one reading per local calendar date, kg, editable and retrospective.
+- Four separate Sunday–Saturday weekly averages, with reading count, coverage, and a provisional label for the current week. Missing dates are excluded.
+- Measurements: named types and centimetre values, with retrospective correction.
+- Configurable daily habits: check-in records are kept by date; removing a habit only deactivates it, preserving past check-ins.
+- Optional daily note saved locally by calendar date.
+- Fasting sessions: one active session, stored timestamps, elapsed display that recalculates after reopening, start/stop, historical time correction, duration/goal snapshot and outcome.
+- Local device storage only; no accounts or external services.
 
-## Current contents
+Stage D (Nutrition), Stage E (Exercise), Stage F (planning), and Stage G (backup/restore) are not implemented. Do not rely on browser storage as a backup or enter important personal health data before backup and restore are available and tested.
 
-- Teal and warm-neutral visual theme with five-section navigation.
-- PWA manifest, app icon and versioned service-worker app-shell cache.
-- IndexedDB database version 3 with all planned object stores and non-unique lookup indexes.
-- Upgrade-safe creation of missing stores and indexes; existing records are not intentionally deleted.
-- Reusable record helpers, ID generation, timestamps and input validation.
-- Persisted settings for fasting, protein, fibre and movement goals.
-- Fasting session validation and a transactional guard against saving a second active fast.
-- Storage estimate and persistent-storage request where browser APIs support them.
-- No analytics, advertising, accounts, remote database or third-party data services.
+## Run locally
 
-## Important limitations
-
-- Stage C onward features—including recording weights, fasting timer controls, recipes, activities and plans—are not yet implemented.
-- IndexedDB is device/browser-local. It does not synchronise between iPhone and iPad and its retention is not guaranteed.
-- Backup and restore are not implemented. Future backups are planned as unencrypted user-managed files, with explicit confirmation and atomic replacement/rollback protection. Do not enter important personal health data until backup and restore are implemented and tested.
-- Home Screen installation and service workers require HTTPS or localhost. Opening `index.html` directly as a file will not work as a PWA.
-
-## Run locally on your Mac
-
-From the project directory, run:
+From the repository folder:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000`. Stop the server with Control + C. For iPhone or iPad installation, serve the app over HTTPS.
+Open `http://localhost:8000`. Stop with Control + C. PWA install and service workers require HTTPS or localhost. On iOS, test via HTTPS hosting.
 
-## Project structure
+## Stage C test checklist
 
-- `index.html` — app screens and navigation
-- `css/styles.css` — responsive visual theme
-- `js/app.js` — navigation, application startup and settings UI
-- `js/database.js` — IndexedDB schema, migrations, CRUD, settings and storage helpers
-- `service-worker.js` — versioned offline app-shell cache
-- `manifest.webmanifest` — Home Screen app metadata
-- `assets/app-icon.svg` — app icon
-- `docs/database.md` — schema and migration notes
+1. Open Settings; confirm DB version 4 and database status Ready.
+2. Add a weight for today; verify Today shows it and Progress lists it.
+3. Edit it and add a backdated entry. Try adding a second entry for the same date; the app should ask you to edit the existing entry.
+4. Check weekly averages: one reading is not treated as zero for other days; count and coverage display; the current week is provisional. The view shows four weeks separately.
+5. Add and edit multiple measurements.
+6. Add a habit, check and uncheck it, refresh, remove/deactivate it, and confirm older check-ins are retained.
+7. Write a daily note, refresh, edit/delete it (empty note removes today's note).
+8. Start a fast and verify elapsed time; refresh or close/reopen and verify it is calculated from the saved start timestamp.
+9. Stop the fast, correct its timestamps from the history and confirm duration and goal result update. Change the fasting goal in Settings; the completed session's saved goal remains unchanged.
+10. Confirm only one active fast is allowed.
+11. Check browser console for errors; verify app shell works offline after it has loaded once.
 
-## Stage B verification checklist
-
-1. Serve the repository over localhost or HTTPS and open the app.
-2. Open Settings; confirm database status is Ready and database version is 3.
-3. Change one or more goals and save; verify the saved message.
-4. Refresh the page; verify the values remain.
-5. Change the values again and refresh once more.
-6. In browser developer tools, inspect IndexedDB `my-health-fitness-planner`; confirm all 16 stores and their indexes exist.
-7. Confirm storage-used/quota, persistent storage, and offline status show values or a graceful “Unavailable/Not supported” state.
-8. Check the browser console for JavaScript errors.
-
-A browser can grant or decline persistent storage; a declined request is not an application failure. Storage usage estimates are informational and browser-dependent.
-
-## Development stages
-
-A: application scaffold; B: database and settings; C: Today, Progress and Fasting; D: Nutrition; E: Exercise; F: Weekly Plan, Shopping and Freezer; G: unencrypted backup and atomic restore; H: final iPhone/iPad testing and deployment. Continue only after the user reviews and approves each stage.
+These instructions describe the acceptance checks; actual Safari/iPhone/iPad checks must be performed by the user.
