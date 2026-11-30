@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mhfp-shell-v13';
+const CACHE_NAME = 'mhfp-shell-v14';
 const APP_FILES = ['./','./index.html','./manifest.webmanifest','./css/styles.css','./css/stage-c.css','./css/stage-d.css','./css/stage-e.css','./css/stage-f.css','./js/app.js','./js/database.js','./js/stage-c.js','./js/stage-d.js','./js/stage-e.js','./js/stage-f.js','./js/stage-f-today.js','./assets/app-icon.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_FILES)));self.skipWaiting();});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))));self.clients.claim();});
